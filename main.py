@@ -97,6 +97,11 @@ class MainWindow(QMainWindow):
         button_load_json.setStatusTip("Load a JSON file as a database")
         button_load_json.triggered.connect(self.load_json)
 
+        button_import_files = QAction("Import Files", self)
+        button_import_files.setStatusTip("Import Entry Metadata and Associated Files from another APPL Database")
+        button_import_files.setShortcut(QKeySequence("Ctrl+i"))
+        button_import_files.triggered.connect(self.import_files)
+
         button_import_metadata = QAction("Import Metadata", self)
         button_import_metadata.setStatusTip("Import Entry Metadata from another APPL Database")
         button_import_metadata.triggered.connect(self.import_metadata)
@@ -212,6 +217,7 @@ class MainWindow(QMainWindow):
         file_menu.addSeparator()
         file_menu.addAction(button_load_json)
         file_menu.addSeparator()
+        file_menu.addAction(button_import_files)
         file_menu.addAction(button_import_metadata)
         file_menu.addAction(button_import_csv)
         file_menu.addAction(button_clean)
@@ -460,6 +466,25 @@ class MainWindow(QMainWindow):
         print("Reload Database From Disk")
         loading_dialog = qt_util.LoadingDialog(self.database)
         loading_dialog.exec()
+        self.update_ui()
+
+    def import_files(self):
+        print("Import Files from Database")
+        dialog = QFileDialog(self)
+        dialog.setFileMode(QFileDialog.FileMode.ExistingFiles)
+        dialog.setNameFilter("Databases (*.appl)")
+        if not dialog.exec_():
+            return
+        filepath = dialog.selectedFiles()[0]
+        print(filepath)
+
+        destination = QFileDialog.getExistingDirectory(self, "Select Folder")
+        print(destination)
+
+        metadata_file: str = self.database.import_files(filepath, destination)
+        self.reload_database()
+        self.database.import_metadata_from_database(db.Database(metadata_file))
+        print("pre update")
         self.update_ui()
 
     def import_metadata(self):

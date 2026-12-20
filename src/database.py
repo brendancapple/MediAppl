@@ -1,4 +1,5 @@
 import os
+import shutil
 import json
 import re
 
@@ -269,6 +270,7 @@ class Database:
         # Items
         self.entries: [Entry] = []
         for e in entries:
+            # print(e)
             lines = e.split("\n")[1:]
 
             # print(lines)
@@ -576,6 +578,57 @@ class Database:
 
             self.merge_metadata(target, entry)
             print("merged metadata")
+
+    def import_files(self, source: str, dest: str) -> str:
+        content: list = []
+        with open(source, "r", encoding="utf-8") as file:
+            content = file.read().split("---")
+
+        if dest[-1:] != "/" and dest[-1:] != "\\":
+            dest = dest + "/"
+
+        header: list = content[0].split("\n")
+        entries: list = content[1:]
+
+        path_prefix: str = dest[len(self.db_dir):]
+        original_db_dir: str = header[1].strip()
+        header[1] = self.db_dir
+
+        for i in range(len(entries)):
+            e: list = entries[i].split("\n")
+            print(e)
+
+            src_filepath: str = original_db_dir.replace("\\", "/") + e[2]
+            dst_filepath: str = dest.replace("\\", "/") + e[2]
+            print(src_filepath, " -> ", dst_filepath)
+
+            if not os.path.exists(src_filepath):
+                continue
+            if not os.path.exists(dst_filepath):
+                true_dest: str = ""
+                if os.path.isfile(src_filepath):
+                    print("File")
+                    os.makedirs(dst_filepath[: dst_filepath.rfind("/")], exist_ok=True)
+                    true_dest = shutil.copyfile(src_filepath, dst_filepath)
+                else:
+                    print("Folder")
+                    true_dest = shutil.copytree(src_filepath, dst_filepath)
+                print(" -> ", true_dest)
+
+            if e[2].strip() == e[3].strip():
+                e[3] = path_prefix + e[3]
+            e[2] = path_prefix + e[2]
+
+            entries[i] = "\n".join(e)
+
+        print("Rewrite APPL")
+        output_filepath: str = source[:-5] + "-cache.appl"
+        with open(output_filepath, "w", encoding="utf-8") as file:
+            header_string = "\n".join(header)
+            entries.insert(0, header_string)
+            file.write("---".join(entries))
+
+        return output_filepath
 
     def set_app_associations(self, extension: str, app: str):
         self.app_associations[extension] = app

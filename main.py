@@ -232,10 +232,8 @@ class MainWindow(QMainWindow):
         entry_menu = menu.addMenu("&Entry")
         entry_menu.addAction(button_open)
         entry_menu.addAction(button_edit)
+        entry_menu.addAction(button_generate_metadata)
         entry_menu.addAction(button_delete)
-
-        metadata_menu = menu.addMenu("&Metadata")
-        metadata_menu.addAction(button_generate_metadata)
 
         view_menu = menu.addMenu("&View")
         view_menu.addAction(button_view_shrink)

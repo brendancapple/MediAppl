@@ -125,6 +125,11 @@ class MainWindow(QMainWindow):
         button_delete.setShortcut(QKeySequence("Del"))
         button_delete.triggered.connect(self.delete_entry)
 
+        button_generate_metadata = QAction("Generate", self)
+        button_generate_metadata.setStatusTip("Generate Metadata for Selected Entries")
+        button_generate_metadata.setShortcut(QKeySequence("Ctrl+q"))
+        button_generate_metadata.triggered.connect(self.generate_metadata)
+
         button_view_shrink = QAction("Shrink", self)
         button_view_shrink.setStatusTip("Shrink the List Entries")
         button_view_shrink.setShortcut(QKeySequence("Ctrl+["))
@@ -228,6 +233,9 @@ class MainWindow(QMainWindow):
         entry_menu.addAction(button_open)
         entry_menu.addAction(button_edit)
         entry_menu.addAction(button_delete)
+
+        metadata_menu = menu.addMenu("&Metadata")
+        metadata_menu.addAction(button_generate_metadata)
 
         view_menu = menu.addMenu("&View")
         view_menu.addAction(button_view_shrink)
@@ -528,6 +536,15 @@ class MainWindow(QMainWindow):
         print("save recent db")
         with open("recent.log", "w") as file:
             file.write("\n".join(self.recent_paths))
+
+    def generate_metadata(self):
+        print("Generate metadata")
+        if "." not in self.entry.path:
+            print("Not file")
+            return
+        generated_entry = db.Entry.from_file(self.database, self.database.db_dir + "/" + self.entry.path)
+        self.database.merge_metadata(self.entry, generated_entry, True)
+        self.update_ui()
 
     def search_entries(self):
         query = self.input_dbSearchbar.text().strip()

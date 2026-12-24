@@ -738,7 +738,8 @@ class OpenImageWindow(OpenWindow):
             self.images = [
                 database.db_dir + self.entry.path + "/" + f for f in os.listdir(database.db_dir + self.entry.path)
             ]
-            self.images.sort()
+            self.images = util.chapter_sort(self.images)
+            print(self.images)
         print(self.images)
 
         self.label_filepath = QLabel(self.images[0])

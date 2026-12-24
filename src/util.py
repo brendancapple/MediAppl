@@ -141,6 +141,35 @@ class SortingElements(Enum):
     TAGS = 512
 
 
+def chapter_cleanup(chapter_paths: list) -> list:
+    output: list = []
+    for chapter in chapter_paths:
+        if "._" in chapter:
+            continue
+        output.append(chapter)
+    return output
+
+
+def chapter_sort(chapter_paths: list) -> list:
+    chapter_paths = chapter_cleanup(chapter_paths)
+    output: list = [""] * (len(chapter_paths) + 1)
+
+    for chapter in chapter_paths:
+        chapter = chapter.replace("\\", "/")
+        named_index: str = chapter[chapter.rfind("/")+1 : chapter.rfind(".")]
+
+        if not named_index.isdigit():
+            output.append(chapter)
+            continue
+
+        output[int(named_index)] = chapter
+
+    for i in range(len(output)-1, -1, -1):
+        if output[i] == "":
+            output.pop(i)
+    return output
+
+
 # Hashing
 def hash_string(string: str) -> int:
     total = 0

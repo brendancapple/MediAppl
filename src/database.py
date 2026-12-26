@@ -460,6 +460,27 @@ class Database:
             self.remove_tag(target, "unknown")
         print("metadata merged")
 
+    def merge_duplicates(self):
+        processed: dict = dict()
+        print(len(self.entries))
+        for i in range(len(self.entries)-1, -1, -1):
+            print(i)
+            entry = self.entries[i]
+            print(i, ": ", entry)
+            print(" -> ", entry.path)
+            if entry.path in processed:
+                self.merge_metadata(processed[entry.path], entry)
+                self.remove_entry(entry)
+                continue
+            # parent_path: str = entry.path[: entry.path.rfind("/")]
+            # if parent_path in processed:
+            #     self.merge_metadata(processed[parent_path], entry)
+            #     self.remove_entry(entry)
+            #     continue
+
+            processed[entry.path] = entry
+            # print(processed)
+
     @staticmethod
     def create_database_from_json(filepath: str) -> str:
         try:

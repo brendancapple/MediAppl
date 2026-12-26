@@ -120,6 +120,10 @@ class MainWindow(QMainWindow):
         button_clean.setShortcut(QKeySequence("Ctrl+j"))
         button_clean.triggered.connect(self.clean_database)
 
+        button_duplicates = QAction("Remove Duplicates", self)
+        button_duplicates.setStatusTip("Merges all Duplicates into one entry")
+        button_duplicates.triggered.connect(self.merge_duplicates)
+
         button_open = QAction("Open", self)
         button_open.setStatusTip("Open Current Entry")
         button_open.setShortcut(QKeySequence("Ctrl+enter"))
@@ -235,7 +239,9 @@ class MainWindow(QMainWindow):
         file_menu.addAction(button_import_files)
         file_menu.addAction(button_import_metadata)
         file_menu.addAction(button_import_csv)
+        file_menu.addSeparator()
         file_menu.addAction(button_clean)
+        file_menu.addAction(button_duplicates)
         file_menu.addSeparator()
         file_menu.addAction(button_preferences)
 
@@ -432,6 +438,13 @@ class MainWindow(QMainWindow):
         if dialog.exec_():
             print("Clean Database")
             self.database.clean_entries()
+            self.database.merge_duplicates()
+            self.update_ui()
+
+    def merge_duplicates(self):
+        print("Merge Duplicates")
+        self.database.merge_duplicates()
+        self.update_ui()
 
     def save_database(self):
         print("Save Database")

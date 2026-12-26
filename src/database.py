@@ -78,8 +78,27 @@ class Entry:
         print(CACHE_DIR)
         print(file)
 
-        entry_name = file[file.rfind("/") + 1:file.rfind(".")]
+        old_file: str = file
+        print(old_file)
+        if not os.path.isfile(file):
+            if not os.path.exists(file):
+                return
+            listed_dir = os.listdir(file)
+            if len(listed_dir) <= 0:
+                return
+            file = old_file + ("" if old_file[-1:] == "/" else "/") + listed_dir[0]
+
+            test_1: str = file[:file.rfind("/")] + "/1" + file[file.rfind("."):]
+            if os.path.isfile(test_1):
+                file = test_1
+
+        entry_name = old_file[old_file.rfind("/") + 1:]
+        if "." in entry_name:
+            entry_name = entry_name[:old_file.rfind(".")]
+        print(entry_name)
+
         entry_ext = file[file.rfind(".") + 1:].lower()
+        print(entry_ext)
         entry_cover = "unknown"
         entry_lang = None
         entry_author = None
@@ -100,6 +119,7 @@ class Entry:
             entry_tags = ['Book']
         elif entry_ext.lower() in SUPPORTED_IMAGE_FORMATS or entry_ext in SECONDARY_IMAGE_FORMATS:
             entry_cover = file[len(db.db_dir):]
+            print(entry_cover)
             entry_res = util.get_image_resolution(file)
             entry_year = util.get_image_release(file)
             entry_tags = ['Image']
@@ -144,7 +164,7 @@ class Entry:
 
         print(entry_name, entry_lang, entry_author, entry_series, entry_vol, entry_lang, entry_year, entry_res,
               entry_tags)
-        return Entry(file[len(db.db_dir):], entry_cover, entry_name, entry_author, entry_series, int(entry_vol),
+        return Entry(old_file[len(db.db_dir):], entry_cover, entry_name, entry_author, entry_series, int(entry_vol),
                      entry_lang, "NA", int(entry_year), entry_res, entry_tags)
 
     def get_parent_folder(self) -> str:
@@ -729,7 +749,7 @@ class Database:
             if e.path[: len(folder_path)] == folder_path:
                 output.append(e)
 
-        print(output)
+        # print(output)
         return output
 
     def search(self, query: str):

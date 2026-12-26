@@ -681,9 +681,8 @@ class EditDialog(QDialog):
 
     def generate_metadata(self):
         print("Generate Metadata")
-        if "." not in self.entry.path:
-            return
-        generated_entry = db.Entry.from_file(self.database, self.database.db_dir + "/" + self.entry.path)
+        target: str = self.database.db_dir + ("/" if self.database.db_dir[-1:] != "/" else "") + self.entry.path
+        generated_entry = db.Entry.from_file(self.database, target)
         self.database.merge_metadata(self.entry, generated_entry, True)
         self.set_fields(self.entry)
 
@@ -865,8 +864,6 @@ class EditFolderDialog(QDialog):
     def generate_metadata(self):
         print("Generate Metadata")
         for e in self.entries:
-            if "." not in e.path:
-                return
             generated_entry = db.Entry.from_file(self.database, self.database.db_dir + "/" + e.path)
             self.database.merge_metadata(e, generated_entry, True)
 

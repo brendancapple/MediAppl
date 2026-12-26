@@ -829,6 +829,7 @@ class EditFolderDialog(QDialog):
         layout.addWidget(self.buttonBox)
 
         self.setLayout(layout)
+        self.set_fields()
 
     def find_cover(self):
         print("Find Cover")
@@ -851,15 +852,80 @@ class EditFolderDialog(QDialog):
         self.input_res1.setText("-1")
         self.input_res2.setText("-1")
 
+    def set_fields(self):
+        print("set fields")
+        target_name = self.entries[0].name
+        for e in self.entries:
+            if e.name != target_name:
+                target_name = "various"
+                break
+        target_cover = self.entries[0].cover_path
+        for e in self.entries:
+            if e.cover_path != target_cover:
+                target_cover = "various"
+                break
+        target_author = self.entries[0].author
+        for e in self.entries:
+            if e.author != target_author:
+                target_author = "various"
+        target_series = self.entries[0].series
+        for e in self.entries:
+            if e.series != target_series:
+                target_series = "various"
+        target_volume = self.entries[0].vol
+        for e in self.entries:
+            if e.vol != target_volume:
+                target_volume = "-1"
+        target_language = self.entries[0].language
+        for e in self.entries:
+            if e.language != target_language:
+                target_language = "various"
+        target_release = self.entries[0].release
+        for e in self.entries:
+            if e.release != target_release:
+                target_release = "-1"
+        target_rating = self.entries[0].age_rating
+        for e in self.entries:
+            if e.age_rating != target_rating:
+                target_rating = "various"
+        target_res = self.entries[0].resolution
+        for e in self.entries:
+            if e.resolution[0] != target_res[0] or e.resolution[1] != target_res[1]:
+                target_res = [-1, -1]
+
+        print("apply")
+        self.input_name.setText(target_name)
+        self.input_cover.setText(target_cover)
+        self.input_author.setText(target_author)
+        self.input_series.setText(target_series)
+        self.input_vol.setText(str(target_volume))
+        self.input_language.setText(target_language)
+        self.input_release.setText(str(target_release))
+        self.input_rating.setText(target_rating)
+        self.input_res1.setText(str(target_res[0]))
+        self.input_res2.setText(str(target_res[1]))
+
     def generate_author_from_parent(self):
         print("Author from parent")
         for e in self.entries:
             self.database.set_author_from_parent(e)
 
+        target_author = self.entries[0].author
+        for e in self.entries:
+            if e.author != target_author:
+                target_author = "various"
+        self.input_author.setText(target_author)
+
     def generate_series_from_parent(self):
         print("Series from parent")
         for e in self.entries:
             self.database.set_series_from_parent(e)
+
+        target_series = self.entries[0].series
+        for e in self.entries:
+            if e.series != target_series:
+                target_series = "various"
+        self.input_series.setText(target_series)
 
     def generate_metadata(self):
         print("Generate Metadata")

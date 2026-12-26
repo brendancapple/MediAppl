@@ -748,7 +748,7 @@ class Database:
         print(folder_path)
         output: list = []
         for e in self.entries:
-            print(e.path[: len(folder_path)], " vs ", folder_path)
+            # print(e.path[: len(folder_path)], " vs ", folder_path)
             if e.path[: len(folder_path)] == folder_path:
                 output.append(e)
 

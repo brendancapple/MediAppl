@@ -130,6 +130,11 @@ class MainWindow(QMainWindow):
         button_delete.setShortcut(QKeySequence("Del"))
         button_delete.triggered.connect(self.delete_entry)
 
+        button_file_delete = QAction("Delete File", self)
+        button_file_delete.setStatusTip("Delete File of Current Entry from Computer")
+        button_file_delete.setShortcut(QKeySequence("Ctrl+Del"))
+        button_file_delete.triggered.connect(self.delete_file)
+
         button_generate_metadata = QAction("Generate", self)
         button_generate_metadata.setStatusTip("Generate Metadata for Selected Entries")
         button_generate_metadata.setShortcut(QKeySequence("Ctrl+q"))
@@ -236,10 +241,13 @@ class MainWindow(QMainWindow):
 
         entry_menu = menu.addMenu("&Entry")
         entry_menu.addAction(button_open)
+        entry_menu.addSeparator()
         entry_menu.addAction(button_edit)
         entry_menu.addAction(button_batch_edit)
         entry_menu.addAction(button_generate_metadata)
+        entry_menu.addSeparator()
         entry_menu.addAction(button_delete)
+        entry_menu.addAction(button_file_delete)
 
         view_menu = menu.addMenu("&View")
         view_menu.addAction(button_view_shrink)
@@ -407,7 +415,9 @@ class MainWindow(QMainWindow):
 
     def load_recent_database(self, filepath: str):
         print("Load Recent Database")
+        print(filepath)
         self.database = db.Database(filepath)
+        print(self.database)
         self.entry = self.database.entries[0]
         print("pre update")
         self.update_ui()
@@ -532,8 +542,9 @@ class MainWindow(QMainWindow):
             self.recent_paths = [p.strip() for p in self.recent_paths]
         for p in self.recent_paths:
             button_load_recent = QAction(p, self)
-            button_load_recent.setStatusTip("Load Database")
+            button_load_recent.setStatusTip("Load Database " + p)
             button_load_recent.triggered.connect(lambda: self.load_recent_database(p))
+            # TODO: Find a way to fix this overriding previous loops
             self.load_recent_menu.addAction(button_load_recent)
 
     def save_recent_databases(self):
@@ -692,6 +703,16 @@ class MainWindow(QMainWindow):
                                             "The file's metadata cannot be recovered.")
         if dialog.exec_():
             print("Delete Entry")
+            self.database.entries.remove(self.entry)
+            self.update_entry_vbox()
+            self.update_entries_scroll()
+
+    def delete_file(self):
+        dialog = qt_util.ConfirmationDialog("Are you sure you want to delete this file?\n"
+                                            "Any deleted files cannot be recovered.")
+        if dialog.exec_():
+            print("Delete File")
+            os.remove(self.database.db_dir + ("" if self.database.db_dir[-1:] == "/" else "/") + self.entry.path)
             self.database.entries.remove(self.entry)
             self.update_entry_vbox()
             self.update_entries_scroll()

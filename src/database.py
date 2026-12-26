@@ -382,6 +382,9 @@ class Database:
             if file[len(self.db_dir):] in self.filepaths:
                 print("skip file -- known" + file)
                 continue
+            if file[len(self.db_dir):file.rfind("/")] in self.filepaths:
+                print("skip file -- known folder" + file)
+                continue
 
             number_name = file[file.rfind("/") + 1:file.rfind(".")].strip().replace("_", "").replace(".", "")
             if number_name.isdigit() and int(number_name) != 1:

@@ -421,7 +421,7 @@ class MainWindow(QMainWindow):
 
     def load_recent_database(self, filepath: str):
         print("Load Recent Database")
-        print(filepath)
+        print("path: ", filepath)
         self.database = db.Database(filepath)
         print(self.database)
         self.entry = self.database.entries[0]
@@ -553,12 +553,12 @@ class MainWindow(QMainWindow):
         with open("recent.log", "r") as file:
             self.recent_paths = file.read().split("\n")[:5]
             self.recent_paths = [p.strip() for p in self.recent_paths]
-        for p in self.recent_paths:
-            button_load_recent = QAction(p, self)
-            button_load_recent.setStatusTip("Load Database " + p)
-            button_load_recent.triggered.connect(lambda: self.load_recent_database(p))
-            # TODO: Find a way to fix this overriding previous loops
-            self.load_recent_menu.addAction(button_load_recent)
+
+        for i in range(len(self.recent_paths)):
+            button_recent_path = QAction(self.recent_paths[i], self)
+            button_recent_path.setStatusTip("Load Database " + self.recent_paths[i])
+            button_recent_path.triggered.connect(lambda success, x=i: self.load_recent_database(self.recent_paths[x]))
+            self.load_recent_menu.addAction(button_recent_path)
 
     def save_recent_databases(self):
         print("save recent db")

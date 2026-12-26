@@ -85,6 +85,11 @@ class MainWindow(QMainWindow):
         button_edit.setShortcut(QKeySequence("Ctrl+e"))
         button_edit.triggered.connect(self.edit_entry)
 
+        button_batch_edit = QAction("Batch Edit", self)
+        button_batch_edit.setStatusTip("Edit All Entries in Directory")
+        button_batch_edit.setShortcut(QKeySequence("Ctrl+alt+e"))
+        button_batch_edit.triggered.connect(self.batch_edit)
+
         button_export_json = QAction("Export JSON", self)
         button_export_json.setStatusTip("Export current database as a JSON file")
         button_export_json.triggered.connect(self.export_json)
@@ -232,6 +237,7 @@ class MainWindow(QMainWindow):
         entry_menu = menu.addMenu("&Entry")
         entry_menu.addAction(button_open)
         entry_menu.addAction(button_edit)
+        entry_menu.addAction(button_batch_edit)
         entry_menu.addAction(button_generate_metadata)
         entry_menu.addAction(button_delete)
 
@@ -666,6 +672,17 @@ class MainWindow(QMainWindow):
     def edit_entry(self):
         print("Edit Entry")
         edit_dialog = qt_util.EditDialog(self.database, self.entry)
+        if edit_dialog.exec_():
+            self.update_entry_vbox()
+            self.update_entries_scroll()
+
+    def batch_edit(self):
+        print("Batch Edit")
+        folder_path = QFileDialog.getExistingDirectory(self, "Select Folder")
+        print(folder_path)
+        if not os.path.isdir(folder_path):
+            return
+        edit_dialog = qt_util.EditFolderDialog(self.database, folder_path)
         if edit_dialog.exec_():
             self.update_entry_vbox()
             self.update_entries_scroll()

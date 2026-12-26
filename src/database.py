@@ -147,6 +147,18 @@ class Entry:
         return Entry(file[len(db.db_dir):], entry_cover, entry_name, entry_author, entry_series, int(entry_vol),
                      entry_lang, "NA", int(entry_year), entry_res, entry_tags)
 
+    def get_parent_folder(self) -> str:
+        parent: str = self.path.replace("\\", "/")
+        if "/" not in parent:
+            return "unknown"
+
+        parent = parent[:parent.rfind("/")]
+        if "/" not in parent:
+            return parent
+
+        parent = parent[parent.rfind("/") + 1 :]
+        return parent
+
     def get_cover_icon(self, db, width, height):
         if self.cover_cache is None:
             small_pixmap: QPixmap
@@ -644,10 +656,16 @@ class Database:
         entry.author = author
         util.dictionary_list_add(self.authors, entry.author.lower(), entry)
 
+    def set_author_from_parent(self, entry: Entry):
+        self.set_author(entry, entry.get_parent_folder())
+
     def set_series(self, entry: Entry, series: str):
         util.dictionary_list_remove(self.series, entry.series.lower(), entry)
         entry.series = series
         util.dictionary_list_add(self.series, entry.series.lower(), entry)
+
+    def set_series_from_parent(self, entry: Entry):
+        self.set_series(entry, entry.get_parent_folder())
 
     def set_vol(self, entry: Entry, vol: int):
         entry.vol = vol
@@ -657,10 +675,16 @@ class Database:
         entry.language = language
         util.dictionary_list_add(self.languages, entry.language.lower(), entry)
 
+    def set_language_from_parent(self, entry: Entry):
+        self.set_language(entry, entry.get_parent_folder())
+
     def set_rating(self, entry: Entry, age_rating: str):
         util.dictionary_list_remove(self.age_ratings, entry.age_rating.lower(), entry)
         entry.age_rating = age_rating
         util.dictionary_list_add(self.age_ratings, entry.age_rating.lower(), entry)
+
+    def set_rating_from_parent(self, entry: Entry):
+        self.set_rating(entry, entry.get_parent_folder())
 
     def set_release(self, entry: Entry, release: int):
         entry.release = release
@@ -695,6 +719,18 @@ class Database:
         for tag in entry.tags:
             util.dictionary_list_remove(self.tags, tag, entry)
         self.entry_count -= 1
+
+    def get_children(self, folder_path: str):
+        folder_path = folder_path[len(self.db_dir):]
+        print(folder_path)
+        output: list = []
+        for e in self.entries:
+            print(e.path[: len(folder_path)], " vs ", folder_path)
+            if e.path[: len(folder_path)] == folder_path:
+                output.append(e)
+
+        print(output)
+        return output
 
     def search(self, query: str):
         filters = [item.lower().strip() for item in query.split("]")]

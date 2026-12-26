@@ -564,9 +564,12 @@ class EditDialog(QDialog):
         label_author = QLabel("Author: ")
         self.input_author = QLineEdit(entry.author)
         self.input_author.setPlaceholderText("Author")
+        button_author = QPushButton("..")
+        button_author.clicked.connect(self.generate_author_from_parent)
         layout_author = QHBoxLayout()
         layout_author.addWidget(label_author)
         layout_author.addWidget(self.input_author)
+        layout_author.addWidget(button_author)
         row_author = QWidget()
         row_author.setLayout(layout_author)
 
@@ -575,10 +578,13 @@ class EditDialog(QDialog):
         self.input_series.setPlaceholderText("Series")
         self.input_vol = QLineEdit(str(entry.vol))
         self.input_vol.setPlaceholderText("vol")
+        button_series = QPushButton("..")
+        button_series.clicked.connect(self.generate_series_from_parent)
         layout_series = QHBoxLayout()
         layout_series.addWidget(label_series)
         layout_series.addWidget(self.input_series)
         layout_series.addWidget(self.input_vol)
+        layout_series.addWidget(button_series)
         row_series = QWidget()
         row_series.setLayout(layout_series)
 
@@ -665,6 +671,14 @@ class EditDialog(QDialog):
         self.input_res1.setText(str(entry.resolution[0]))
         self.input_res2.setText(str(entry.resolution[1]))
 
+    def generate_author_from_parent(self):
+        print("Author from parent")
+        self.input_author.setText(self.entry.get_parent_folder())
+
+    def generate_series_from_parent(self):
+        print("Series from parent")
+        self.input_series.setText(self.entry.get_parent_folder())
+
     def generate_metadata(self):
         print("Generate Metadata")
         if "." not in self.entry.path:
@@ -685,6 +699,200 @@ class EditDialog(QDialog):
         self.entry.resolution = (int(self.input_res1.text()), int(self.input_res2.text()))
         self.database.set_tags(self.entry, self.input_tags.text())
         self.accept()
+
+
+class EditFolderDialog(QDialog):
+    def __init__(self, database: db.Database, folder: str, parent=None):
+        super().__init__(parent)
+        self.database = database
+        self.entries = self.database.get_children(folder)
+        if len(self.entries) <= 0:
+            self.reject()
+        print("passed entries")
+
+        self.setWindowTitle("Edit " + folder)
+        self.setWindowFlags(self.windowFlags() & ~Qt.WindowContextHelpButtonHint)
+
+        QBtn = QDialogButtonBox.Ok | QDialogButtonBox.Cancel
+        self.buttonBox = QDialogButtonBox(QBtn)
+        self.buttonBox.accepted.connect(self.apply)
+        self.buttonBox.rejected.connect(self.reject)
+
+        message = QLabel(folder)
+        message.setObjectName("header")
+
+        label_name = QLabel("Name: ")
+        self.input_name = QLineEdit("various")
+        self.input_name.setPlaceholderText("Name")
+        layout_name = QHBoxLayout()
+        layout_name.addWidget(label_name)
+        layout_name.addWidget(self.input_name)
+        row_name = QWidget()
+        row_name.setLayout(layout_name)
+
+        label_cover = QLabel("Cover: ")
+        self.input_cover = QLineEdit("various")
+        self.input_cover.setPlaceholderText("Cover Path")
+        button_cover = QPushButton("...")
+        button_cover.clicked.connect(self.find_cover)
+        layout_cover = QHBoxLayout()
+        layout_cover.addWidget(label_cover)
+        layout_cover.addWidget(self.input_cover)
+        layout_cover.addWidget(button_cover)
+        row_cover = QWidget()
+        row_cover.setLayout(layout_cover)
+
+        label_author = QLabel("Author: ")
+        self.input_author = QLineEdit("various")
+        self.input_author.setPlaceholderText("Author")
+        button_author = QPushButton("..")
+        button_author.clicked.connect(self.generate_author_from_parent)
+        layout_author = QHBoxLayout()
+        layout_author.addWidget(label_author)
+        layout_author.addWidget(self.input_author)
+        layout_author.addWidget(button_author)
+        row_author = QWidget()
+        row_author.setLayout(layout_author)
+
+        label_series = QLabel("Series: ")
+        self.input_series = QLineEdit("various")
+        self.input_series.setPlaceholderText("Series")
+        self.input_vol = QLineEdit("-1")
+        self.input_vol.setPlaceholderText("vol")
+        button_series = QPushButton("..")
+        button_series.clicked.connect(self.generate_series_from_parent)
+        layout_series = QHBoxLayout()
+        layout_series.addWidget(label_series)
+        layout_series.addWidget(self.input_series)
+        layout_series.addWidget(self.input_vol)
+        layout_series.addWidget(button_series)
+        row_series = QWidget()
+        row_series.setLayout(layout_series)
+
+        label_language = QLabel("Language: ")
+        self.input_language = QLineEdit("various")
+        self.input_language.setPlaceholderText("Language")
+        label_rating = QLabel("Rating: ")
+        self.input_rating = QLineEdit("various")
+        self.input_rating.setPlaceholderText("Rating")
+        layout_language = QHBoxLayout()
+        layout_language.addWidget(label_language)
+        layout_language.addWidget(self.input_language)
+        layout_language.addWidget(label_rating)
+        layout_language.addWidget(self.input_rating)
+        row_language = QWidget()
+        row_language.setLayout(layout_language)
+
+        label_release = QLabel("Release: ")
+        self.input_release = QLineEdit("-1")
+        self.input_release.setPlaceholderText("Release Date")
+        layout_release = QHBoxLayout()
+        layout_release.addWidget(label_release)
+        layout_release.addWidget(self.input_release)
+        row_release = QWidget()
+        row_release.setLayout(layout_release)
+
+        label_resolution = QLabel("Resolution: ")
+        self.input_res1 = QLineEdit("-1")
+        self.input_res1.setPlaceholderText("x")
+        self.input_res2 = QLineEdit("-1")
+        self.input_res2.setPlaceholderText("y")
+        layout_resolution = QHBoxLayout()
+        layout_resolution.addWidget(label_resolution)
+        layout_resolution.addWidget(self.input_res1)
+        layout_resolution.addWidget(self.input_res2)
+        row_resolution = QWidget()
+        row_resolution.setLayout(layout_resolution)
+
+        label_tags = QLabel("Tags: ")
+        self.input_tags = QLineEdit("various")
+        self.input_tags.setPlaceholderText("Tag1, Tag2, Tag3, ...")
+        layout_tags = QHBoxLayout()
+        layout_tags.addWidget(label_tags)
+        layout_tags.addWidget(self.input_tags)
+        row_tags = QWidget()
+        row_tags.setLayout(layout_tags)
+
+        button_generate = QPushButton("Generate")
+        button_generate.clicked.connect(self.generate_metadata)
+
+        layout = QVBoxLayout()
+        layout.addWidget(message)
+        layout.addWidget(row_name)
+        layout.addWidget(row_cover)
+        layout.addWidget(row_author)
+        layout.addWidget(row_series)
+        layout.addWidget(row_language)
+        layout.addWidget(row_release)
+        layout.addWidget(row_resolution)
+        layout.addWidget(row_tags)
+        layout.addWidget(button_generate)
+        layout.addWidget(self.buttonBox)
+
+        self.setLayout(layout)
+
+    def find_cover(self):
+        print("Find Cover")
+        dialog = QFileDialog(self)
+        dialog.setFileMode(QFileDialog.FileMode.ExistingFiles)
+        dialog.setNameFilter("Image (*.png *.jpg *.jpeg *.bmp *.gif *.svg)")
+        if dialog.exec_():
+            filepath = dialog.selectedFiles()[0]
+            self.input_cover.setText(filepath)
+
+    def reset_fields(self):
+        self.input_cover.setText("various")
+        self.input_author.setText("various")
+        self.input_name.setText("various")
+        self.input_language.setText("various")
+        self.input_release.setText("-1")
+        self.input_series.setText("various")
+        self.input_vol.setText("-1")
+        self.input_tags.setText("various")
+        self.input_res1.setText("-1")
+        self.input_res2.setText("-1")
+
+    def generate_author_from_parent(self):
+        print("Author from parent")
+        for e in self.entries:
+            self.database.set_author_from_parent(e)
+
+    def generate_series_from_parent(self):
+        print("Series from parent")
+        for e in self.entries:
+            self.database.set_series_from_parent(e)
+
+    def generate_metadata(self):
+        print("Generate Metadata")
+        for e in self.entries:
+            if "." not in e.path:
+                return
+            generated_entry = db.Entry.from_file(self.database, self.database.db_dir + "/" + e.path)
+            self.database.merge_metadata(e, generated_entry, True)
+
+    def apply(self):
+        for e in self.entries:
+            if self.input_name.text().lower() != "various":
+                self.database.set_name(e, self.input_name.text())
+            if self.input_cover.text().lower() != "various":
+                e.cover_path = self.input_cover.text()
+            if self.input_author.text().lower() != "various":
+                self.database.set_author(e, self.input_author.text())
+            if self.input_series.text().lower() != "various":
+                self.database.set_series(e, self.input_series.text())
+            if self.input_vol.text().lower() != "-1":
+                e.vol = int(self.input_vol.text())
+            if self.input_language.text().lower() != "various":
+                self.database.set_language(e, self.input_language.text())
+            if self.input_rating.text().lower() != "various":
+                self.database.set_rating(e, self.input_rating.text())
+            if self.input_release.text().lower() != "-1":
+                e.release = int(self.input_release.text())
+            if self.input_res1.text().lower() != "-1":
+                e.resolution = (int(self.input_res1.text()), int(self.input_res2.text()))
+            if self.input_tags.text().lower() != "various":
+                self.database.set_tags(e, self.input_tags.text())
+            self.accept()
 
 
 class OpenWindow(QDialog):

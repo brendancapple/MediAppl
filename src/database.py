@@ -94,7 +94,7 @@ class Entry:
 
         entry_name = old_file[old_file.rfind("/") + 1:]
         if "." in entry_name:
-            entry_name = entry_name[:old_file.rfind(".")]
+            entry_name = entry_name[:entry_name.rfind(".")]
         print(entry_name)
 
         entry_ext = file[file.rfind(".") + 1:].lower()
@@ -277,6 +277,11 @@ class Database:
         self.file_dir = directory
         self.name = header[0]  # Collection Name
         self.db_dir = header[1]  # Collection Directory
+
+        # Clean DB_DIR
+        self.db_dir = self.db_dir.replace("\\", "/")
+        if self.db_dir[-1:] != "/":
+            self.db_dir = self.db_dir + "/"
 
         # App Associations
         self.app_associations = {a.split(":")[0].strip(): a.split(":")[1].strip() for a in (header[3]

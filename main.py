@@ -567,10 +567,7 @@ class MainWindow(QMainWindow):
 
     def generate_metadata(self):
         print("Generate metadata")
-        if "." not in self.entry.path:
-            print("Not file")
-            return
-        generated_entry = db.Entry.from_file(self.database, self.database.db_dir + "/" + self.entry.path)
+        generated_entry = db.Entry.from_file(self.database, self.database.db_dir + self.entry.path)
         self.database.merge_metadata(self.entry, generated_entry, True)
         self.update_ui()
 
@@ -725,7 +722,7 @@ class MainWindow(QMainWindow):
                                             "Any deleted files cannot be recovered.")
         if dialog.exec_():
             print("Delete File")
-            os.remove(self.database.db_dir + ("" if self.database.db_dir[-1:] == "/" else "/") + self.entry.path)
+            os.remove(self.database.db_dir + self.entry.path)
             self.database.entries.remove(self.entry)
             self.update_entry_vbox()
             self.update_entries_scroll()
